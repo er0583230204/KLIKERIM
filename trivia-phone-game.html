@@ -120,6 +120,28 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
 @keyframes imgIn{from{opacity:0;transform:scale(.94)}}
 .qimg.hide{display:none}
 .thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;background:#0004;vertical-align:middle}
+/* ==== סקר ==== */
+#pollbtn{position:fixed;top:10px;right:96px;z-index:11;display:flex;gap:6px;align-items:center}
+#pollbtn.on{background:var(--gold);color:#2a1a00;border-color:#fff5}
+#gnext .row{justify-content:center}
+#gnext .btn.go{font-size:20px;padding:12px 26px}
+/* גרף עמודות אנכי: 4 עמודות זו לצד זו, שדה חיצוני אחיד */
+#pollstage{margin-bottom:6px}
+#pollstage .qtext{margin-bottom:0}
+#pollbars{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.6vw,22px);align-items:end;height:clamp(200px,36vh,360px);margin:6px 0 10px}
+.pbar-col{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;opacity:0;animation:pop .4s forwards}
+.pbar-col .b{width:100%;height:2%;min-height:6px;border-bottom:0;border-radius:14px 14px 4px 4px;box-shadow:0 6px 0 #0005,inset 0 0 0 3px #ffffff33;
+ transition:height .6s cubic-bezier(.3,1.4,.5,1);display:flex;align-items:flex-start;justify-content:center;position:relative;overflow:hidden}
+.pbar-col .b::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff40 50%,transparent 60%);transform:translateX(-120%);animation:shine 2.6s ease-in-out infinite}
+.pbar-col .b .pct{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:clamp(20px,2.6vw,38px);font-weight:900;text-shadow:0 2px 0 #0006;font-variant-numeric:tabular-nums}
+.pbar-col .b1{background:var(--c1);color:#fff}.pbar-col .b2{background:var(--c2);color:#fff}
+.pbar-col .b3{background:var(--c3);color:#2a1a00}.pbar-col .b4{background:var(--c4);color:#06301a}
+#pollleg{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.6vw,22px)}
+.plg{display:flex;gap:8px;align-items:center;justify-content:center;font-size:clamp(14px,1.7vw,22px);font-weight:800;min-width:0}
+.plg span{overflow-wrap:anywhere}
+.plg small{display:block;font-weight:600;opacity:.8;font-size:.75em}
+@media(max-width:760px){#pollbars,#pollleg{grid-template-columns:repeat(2,1fr)}#pollbars{height:auto;grid-auto-rows:clamp(90px,20vh,160px)}}
+@media(prefers-reduced-motion:reduce){.pbar-col .b{transition:none}}
 /* אפקט מחיאות כפיים */
 #clapfx{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden;
  background:radial-gradient(circle at 50% 45%,#ffc83d33,transparent 60%)}
@@ -167,6 +189,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
    <input type="text" id="qimgu" class="grow" style="direction:ltr" placeholder="או כתובת תמונה https://...">
    <button class="btn sm hide" id="qimgx" title="הסר תמונה">✕ הסר תמונה</button>
   </div>
+  <p class="note" style="margin:6px 0 0">התמונה תוצמד לשאלה שתוסיף כאן למטה. לצפייה בתמונה בזמן המשחק — אפשר גם לעלות אותה מהטלפון.</p>
   <div class="ans4">
    <label><span class="dot d1">1</span><input type="text" class="a"></label>
    <label><span class="dot d2">2</span><input type="text" class="a"></label>
@@ -180,6 +203,26 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
    <button class="btn sm" id="exp">ייצוא לקובץ</button>
    <label class="btn sm">ייבוא מקובץ<input type="file" id="imp" accept=".json" class="hide"></label>
   </div></div>
+
+ <div class="panel"><h2>סקרים (<span id="plc">0</span>)</h2>
+  <p class="note">בסקר אין תשובה נכונה ואין ניקוד. בין שאלה לשאלה לוחצים במשחק על "סקר" (מקש P), והמסך מציג גרף חי של אחוז ההצבעות.</p>
+  <div id="plist2"></div>
+  <h2 style="margin-top:16px">סקר חדש</h2>
+  <input type="text" id="pt" style="width:100%" placeholder="כותרת הסקר">
+  <div class="row" style="margin-top:10px;gap:12px">
+   <label class="btn sm">📷 תמונה<input type="file" id="pimgf" accept="image/*" class="hide"></label>
+   <img class="thumb hide" id="pimgp" alt="">
+   <input type="text" id="pimgu" class="grow" style="direction:ltr" placeholder="או כתובת תמונה https://...">
+   <button class="btn sm hide" id="pimgx" title="הסר תמונה">✕ הסר תמונה</button>
+  </div>
+  <div class="ans4">
+   <label><span class="dot d1">1</span><input type="text" class="pa"></label>
+   <label><span class="dot d2">2</span><input type="text" class="pa"></label>
+   <label><span class="dot d3">3</span><input type="text" class="pa"></label>
+   <label><span class="dot d4">4</span><input type="text" class="pa" placeholder="(אופציונלי)"></label>
+  </div>
+  <div class="row"><button class="btn" id="padd">הוסף סקר</button></div>
+ </div>
 
  <div class="panel"><h2>הגדרות חיבור</h2>
   <div class="row"><label class="grow">מספר הטלפון שיוצג <input type="text" id="phone" style="width:100%;direction:ltr"></label>
@@ -195,9 +238,16 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
   <img class="qimg hide" id="gimg" alt="תמונת השאלה">
   <div class="qtext" id="gq"></div>
  </div>
+ <div id="pollstage" class="hide">
+  <div id="gpq" class="qtext"></div>
+  <div id="pollbars"></div>
+  <div id="pollleg"></div>
+ </div>
  <div class="opts" id="gopts"></div>
  <div class="pbar" id="gpl"></div>
  <button class="btn hide" id="lbbtn" title="מובילים (L)">🏆 מובילים</button>
+ <div class="hide" id="pollbtn"><button class="btn sm" id="polltog" title="סקר (P)">📊 סקר</button>
+  <select id="pollsel" class="hide" style="padding:4px 10px;font-size:14px;font-weight:700;max-width:260px"></select></div>
  <div class="hide" id="lbpop">
   <div id="lbhd"><h2>🏆 המובילים</h2>
    <button class="btn sm" id="lbmusic" title="מוזיקת מובילים">🎵 כבוי</button>
@@ -206,7 +256,8 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
   <div id="lbrest"></div>
  </div>
  <div id="grev" class="rev hide"><div><div id="gjump"></div></div><div class="lb"><h3>מובילים</h3><div id="glb"></div></div></div>
- <div class="cta hide" id="gnext"><button class="btn go" id="nextb">המשך (רווח)</button></div>
+ <div class="cta hide" id="gnext"><div class="row"><button class="btn go" id="nextb">המשך (רווח)</button>
+  <button class="btn hide" id="pollnext">📊 הצג סקר בין השאלות (P)</button></div></div>
 </div>
 
 <div id="clapfx" class="hide"></div>
@@ -224,7 +275,11 @@ const DEF=[
 {t:"באיזו עיר נמצא הכותל המערבי?",a:["חברון","צפת","טבריה","ירושלים"],r:4,s:12},
 {t:"כמה ספרים יש בחמישה חומשי תורה?",a:["3","5","7","10"],r:2,s:12},
 {t:"באיזה חג אוכלים מצה?",a:["סוכות","שבועות","פסח","פורים"],r:3,s:12}];
-let S={qs:ld('qq',DEF),pl:[],i:-1,ph:'lobby',t0:0,dur:15,iv:0,mute:false,seq:0,bots:[]};
+// סקרים: [{t:'כותרת',a:['אפשרות 1',…],img?:'…'}] — אין תשובה נכונה ואין ניקוד
+const DEFP=[];
+let S={qs:ld('qq',DEF),pls:ld('polls',DEFP).filter(p=>p&&Array.isArray(p.a)),pl:[],i:-1,ph:'lobby',t0:0,dur:15,iv:0,mute:false,seq:0,bots:[],
+ poll:null,pollIdx:0,pollTimer:0};
+window.S=S; // לחשיפה לבדיקה אוטומטית בלבד (הדף המקומי) — אין גישה חוצת-אתרים
 const CFG=ld('cfg',{phone:'077-971-0388',ep:''});if(CFG.phone=='02-000-0000')CFG.phone='077-971-0388';if(!CFG.ep&&location.protocol.indexOf('http')==0)CFG.ep=location.origin;
 const KEY='klikerim-directory'; // טלפון ← שם, נשמר במחשב המפעיל בלבד (לא נשלח לשרת)
 const DEF_DIR=[]; // מודל: [{phone:'050-0000000', name:'שם השחקן'}]
@@ -299,7 +354,7 @@ $('#muteb').onclick=()=>{S.mute=!S.mute;$('#muteb').textContent=S.mute?'🔇':'�
 /* ---- lobby ---- */
 function drawLobby(){
  $('#phoneShow').textContent=CFG.phone||'—';$('#phone').value=CFG.phone;$('#ep').value=CFG.ep;
- $('#pc').textContent=S.pl.length;$('#qc').textContent=S.qs.length;
+ $('#pc').textContent=S.pl.length;$('#qc').textContent=S.qs.length;$('#plc').textContent=S.pls.length;
  const pl=$('#plist');pl.innerHTML='';
  S.pl.forEach(p=>{const c=el('div','chip','📞 '+p.name);const x=el('button','btn sm','✕');x.onclick=()=>{S.pl=S.pl.filter(q=>q!==p);drawLobby()};c.append(x);pl.append(c)});
  if(!S.pl.length)pl.append(el('span','note','עדיין אין שחקנים. ממתינים לשיחות...'));
@@ -308,6 +363,12 @@ function drawLobby(){
   if(q.img){const im=el('img','thumb');im.src=q.img;im.alt='';r.append(im)}
   r.append(el('span',null,q.t||'(שאלת תמונה)'));
   const d=el('button','btn sm','מחק');d.onclick=()=>{S.qs.splice(i,1);sv('qq',S.qs);drawLobby()};r.append(d);ql.append(r)});
+ const pollList=$('#plist2');pollList.innerHTML='';
+ S.pls.forEach((p,i)=>{const r=el('div','qrow');r.append(el('b',null,(i+1)+'.'));
+  if(p.img){const im=el('img','thumb');im.src=p.img;im.alt='';r.append(im)}
+  r.append(el('span',null,(p.t||'(סקר עם תמונה)')+' — '+p.a.filter(Boolean).length+' אפשרויות'));
+  const d=el('button','btn sm','מחק');d.onclick=()=>{S.pls.splice(i,1);sv('polls',S.pls);drawLobby()};r.append(d);pollList.append(r)});
+ if(!S.pls.length)pollList.append(el('span','note','עדיין אין סקרים.'));
 }
 function addPlayer(id,name){id=String(id);if(S.pl.length>=10||S.pl.some(p=>p.id==id))return null;
  const p={id,name:name||nameFor(id),score:0,a:null,t:0,gain:0};S.pl.push(p);sfx.join();if(S.ph=='lobby')drawLobby();else if(S.ph=='q')drawChips();return p}
@@ -351,23 +412,50 @@ $('#qadd').onclick=()=>{const t=$('#qt').value.trim(),a=$$('.a').map(x=>x.value.
  const r=+$('#qr').value;if(!a[r-1]){alert('התשובה הנכונה ריקה');return}
  const q={t,a,r,s:+$('#qs').value||15};if(qImg)q.img=qImg;
  S.qs.push(q);sv('qq',S.qs);$('#qt').value='';$$('.a').forEach(x=>x.value='');$('#qimgu').value='';setQImg('');drawLobby()};
+/* ---- סקרים ---- */
+let pImg='';
+function setPImg(src){pImg=src||'';const p=$('#pimgp');if(pImg){p.src=pImg;p.classList.remove('hide');$('#pimgx').classList.remove('hide')}else{p.removeAttribute('src');p.classList.add('hide');$('#pimgx').classList.add('hide')}}
+$('#pimgf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{setPImg(await shrinkImage(f))}catch(err){alert('לא הצלחתי לקרוא את התמונה')}
+ e.target.value=''};
+$('#pimgu').onchange=e=>{const v=e.target.value.trim();if(v)setPImg(v)};
+$('#pimgx').onclick=()=>{setPImg('');$('#pimgu').value=''};
+$('#padd').onclick=()=>{const t=$('#pt').value.trim(),a=$$('.pa').map(x=>x.value.trim());
+ if((!t&&!pImg)||!a[0]||!a[1]){alert('יש להזין כותרת (או תמונה) ולפחות שתי אפשרויות');return}
+ const p={t,a};if(pImg)p.img=pImg;
+ S.pls.push(p);sv('polls',S.pls);$('#pt').value='';$$('.pa').forEach(x=>x.value='');$('#pimgu').value='';setPImg('');drawLobby()};
+$('#polltog').onclick=()=>togglePoll();
+$('#pollnext').onclick=()=>startPoll();
+$('#pollsel').onchange=e=>{S.pollIdx=+e.target.value||0;if(S.ph=='survey')showPoll(S.pollIdx)};
 $('#phone').oninput=e=>{CFG.phone=e.target.value;sv('cfg',CFG);$('#phoneShow').textContent=CFG.phone};
-$('#ep').onchange=e=>{CFG.ep=e.target.value.trim();sv('cfg',CFG);startPoll()};
+$('#ep').onchange=e=>{CFG.ep=e.target.value.trim();sv('cfg',CFG);startEventsPoll()};
 $('#exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S.qs)],{type:'application/json'}));a.download='questions.json';a.click()};
 $('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d)){S.qs=d.filter(q=>q.t&&q.a&&q.r);sv('qq',S.qs);drawLobby()}}catch(x){alert('הקובץ אינו תקין')}};r.readAsText(f)};
 /* ---- phone system polling ---- */
-function startPoll(){clearInterval(POLL);if(!CFG.ep)return;let off=0;POLL=setInterval(()=>{const t0=Date.now();fetch(CFG.ep.replace(/\/+$/,'')+'/events?since='+S.seq).then(r=>r.json()).then(d=>{if(d.now)off=d.now-(t0+Date.now())/2;(d.events||[]).forEach(e=>{if(e.t=='join')addPlayer(e.id);else if(e.t=='ans'&&S.pl.some(p=>p.id==e.id))ans(e.id,+e.a,e.ts-off)});if(d.seq!=null)S.seq=d.seq}).catch(()=>{})},500)}
+let POLLBUSY=false;
+function startEventsPoll(){clearInterval(POLL);if(!CFG.ep)return;let off=0;
+ // רק תור אחד של בקשות בכל רגע, וגם לא יותר מ־2 שניות על בקשה אחת — כדי ששרת איטי לא יערים בקשות
+ POLL=setInterval(()=>{if(POLLBUSY)return;POLLBUSY=true;const t0=Date.now();
+  fetch(CFG.ep.replace(/\/+$/,'')+'/events?since='+S.seq,{signal:AbortSignal.timeout?AbortSignal.timeout(2000):undefined}).then(r=>r.json()).then(d=>{
+   if(d.now)off=d.now-(t0+Date.now())/2;
+   (d.events||[]).forEach(e=>{if(e.t=='join')addPlayer(e.id);else if(e.t=='ans'&&S.pl.some(p=>p.id==e.id))ans(e.id,+e.a,e.ts-off)});
+   if(d.seq!=null)S.seq=d.seq}).catch(()=>{}).finally(()=>{POLLBUSY=false})},500)}
 /* ---- game ---- */
 function Q(){return S.qs[S.i]}
 $('#start').onclick=()=>{ac();if(!S.qs.length){alert('אין שאלות');return}if(!S.pl.length){alert('אין שחקנים. אפשר ללחוץ על שחקני דמו');return}
- S.pl.forEach(p=>{p.score=0});S.i=-1;$('#lobby').classList.add('hide');$('#game').classList.remove('hide');$('#gphone').textContent='☎ '+CFG.phone;
+ S.pl.forEach(p=>{p.score=0});S.i=-1;S.pollSel=0;$('#lobby').classList.add('hide');$('#game').classList.remove('hide');$('#gphone').textContent='☎ '+CFG.phone;
  $('#lbbtn').classList.remove('hide');toggleLB(false);music(true);nextQ()};
+function setStageImg(src){
+ const gi=$('#gimg');
+ if(src){gi.src=src;gi.classList.remove('hide');$('#stage').classList.add('hasimg')}
+ else{gi.removeAttribute('src');gi.classList.add('hide');$('#stage').classList.remove('hasimg')}}
 function nextQ(){S.i++;if(S.i>=S.qs.length)return finish();const q=Q();S.ph='q';S.dur=q.s;S.t0=Date.now();
  S.pl.forEach(p=>{p.a=null;p.t=0;p.gain=0});
- $('#gn').textContent=(S.i+1)+' מתוך '+S.qs.length;
- const gi=$('#gimg');
- if(q.img){gi.src=q.img;gi.classList.remove('hide');$('#stage').classList.add('hasimg')}
- else{gi.removeAttribute('src');gi.classList.add('hide');$('#stage').classList.remove('hasimg')}
+ $('#gn').textContent='שאלה '+(S.i+1)+' מתוך '+S.qs.length;
+ $('#tm').classList.remove('hide');
+ setStageImg(q.img);
+ $('#pollstage').classList.add('hide');$('#gopts').classList.remove('hide');$('#gpl').classList.remove('hide');$('#polltog').classList.remove('on');
+ showPollBtn(false);
  $('#gq').textContent=q.t;$('#gq').style.animation='none';void $('#gq').offsetWidth;$('#gq').style.animation='';
  const o=$('#gopts');o.innerHTML='';q.a.forEach((a,i)=>{if(!a)return;const d=el('div','opt o'+(i+1));d.id='op'+(i+1);d.append(el('div','k',i+1),el('div',null,a));o.append(d)});
  $('#grev').classList.add('hide');$('#gnext').classList.add('hide');drawChips();
@@ -380,7 +468,9 @@ function drawChips(rev){const b=$('#gpl');b.innerHTML='';const q=Q();
   if(rev)c.append(el('span',null,p.a==null?'לא ענה':'ענה '+p.a));else if(p.a!=null)c.append(el('span',null,'✔'));
   else if($('#test').checked){const m=el('span','mini');for(let k=1;k<=4;k++){const x=el('button','d'+k,k);x.onclick=()=>ans(p.id,k);m.append(x)}c.append(m)}
   b.append(c)})}
-function ans(id,a,ts){if(S.ph!='q'||(ts&&ts<S.t0))return;const p=S.pl.find(x=>x.id==id);if(!p||p.a!=null||!(a>=1&&a<=4)||!Q().a[a-1])return;
+function ans(id,a,ts){
+ if(S.ph=='survey'){surveyVote(id,a,ts);return} // הקשה בזמן סקר = הצבעה
+ if(S.ph!='q'||(ts&&ts<S.t0))return;const p=S.pl.find(x=>x.id==id);if(!p||p.a!=null||!(a>=1&&a<=4)||!Q().a[a-1])return;
  p.a=a;p.t=ts?(ts-S.t0)/1000:(Date.now()-S.t0)/1000;sfx.ans();drawChips();
  if(!$('#lbpop').classList.contains('hide'))drawLiveLB();
  if(S.pl.every(x=>x.a!=null))setTimeout(reveal,500)}
@@ -397,12 +487,14 @@ function drawLiveLB(){
   b.append(el('div','em',EMO[rank-1]||''),el('div','nm',p.name),el('div','sc',rowScore(p)));
   if(S.ph=='rev'&&p.gain)b.append(el('div',null,'+'+p.gain));
   else if(S.ph=='q')b.append(el('div',null,p.a!=null?'✔ ענה':'…'));
+  else if(S.ph=='survey')b.append(el('div',null,p.pv!=null?'🗳️ הצביע':'…'));
   pod.append(b)});
  rest.style.marginTop=rest.children.length?'6px':'0';
  list.slice(3).forEach((p,i)=>{const r=el('div','lrow');r.style.animationDelay=(i*70)+'ms';
   r.append(el('span','n',i+4),el('span','nm',p.name));
   if(S.ph=='rev'&&p.gain)r.append(el('span','g2','+'+p.gain));
   else if(S.ph=='q')r.append(el('span','g2',p.a!=null?'✔ ענה':'…'));
+  else if(S.ph=='survey')r.append(el('span','g2',p.pv!=null?'🗳️ הצביע':'…'));
   r.append(el('span','pt',rowScore(p)));
   rest.append(r)});
 }
@@ -430,6 +522,115 @@ function reveal(){if(S.ph!='q')return;S.ph='rev';clearInterval(S.iv);const q=Q()
  $('#grev').classList.remove('hide');$('#gnext').classList.remove('hide');$('#nextb').textContent=S.i+1>=S.qs.length?'לתוצאות הסופיות':'השאלה הבאה (רווח)';
  setTimeout(()=>{if(S.ph=='rev')ok.length&&sfx.ok()},900);window.scrollTo(0,document.body.scrollHeight)}
 $('#nextb').onclick=()=>{if(S.ph=='rev')nextQ()};
+/* ---- סקר במהלך המשחק — גרף אחוזים חי (בלי ניקוד ובלי תשובה נכונה) ---- */
+const SV_DUR=90; // בלי שום הצבעה — הסקר נסגר לבד אחרי 90 שניות והמשחק חוזר למקום שהיה
+const pOpen=()=>!$('#pollstage').classList.contains('hide');
+function pollResumeLabel(){if(S.pollFrom=='rev')return '📊 המשך (רווח)';if(S.i+1>=S.qs.length)return '📊 לתוצאות הסופיות';return '📊 המשחק ממשיך (רווח)'}
+function pollStats(pl){
+ const c=pl.a.map((_,i)=>S.pl.filter(p=>p.pv===i).length),tot=c.reduce((a,b)=>a+b,0);
+ return {c,tot,pct:c.map(v=>tot?Math.round(v/tot*100):0)};
+}
+function showPollBtn(on){$('#pollbtn').classList.toggle('hide',!(on&&S.pls.length))}
+/* ===== תחילת בלוק הסקר — סוף הבלוק מסומן באותו שם ===== */
+function fillPollSelect(on){const s=$('#pollsel');s.innerHTML='';
+ S.pls.forEach((p,i)=>{const o=el('option',null,(i+1)+'. '+(p.t||'(סקר עם תמונה)'));o.value=i;s.append(o)});
+ s.value=S.pollSel||0;s.classList.toggle('hide',!(on&&S.pls.length))}
+function togglePoll(){if(pOpen())endSurvey();else{S.pollSel=Math.min(S.pollSel||0,Math.max(0,S.pls.length-1));showPoll(S.pollSel)}}
+function startPoll(){ // P / פ — בין שאלה לשאלה: פותח סקר; בתוך סקר: עובר לסקר הבא
+ if(!S.pls.length){alert('אין סקרים. אפשר להוסיף בלובי בפאנל "סקרים"');return}
+ if(S.ph=='rev')showPoll(S.pollSel=Math.min(S.pollSel||0,S.pls.length-1));
+ else if(S.ph=='survey')showPoll((S.pollSel+1)%S.pls.length);
+ else if(S.ph=='q'&&$('#test').checked)showPoll(S.pollSel=Math.min(S.pollSel||0,S.pls.length-1));
+}
+function showPoll(idx){
+ if(!S.pls.length)return;
+ const pl=S.pls[idx]||S.pls[0];idx=S.pls.indexOf(pl);
+ if(!pl||!pl.a.some(Boolean))return;
+ if(!pOpen()){ // פתיחה חדשה — זוכרים מאיפה חוזרים
+  if(S.ph!='rev'&&S.ph!='q')return;
+  S.pollFrom=S.ph;S.pollI=S.i;S.pollLeft=Math.max(1,Math.ceil(S.dur-(Date.now()-S.t0)/1000));
+  S.pl.forEach(p=>{p.pv=null;p.a=null;p.t=0;p.gain=0});
+ }
+ clearInterval(S.iv);clearInterval(S.pollTimer);
+ S.ph='survey';S.poll=pl;S.pollIdx=idx;S.pollStart=Date.now();
+ $('#polltog').classList.add('on');fillPollSelect(true);
+ $('#gn').textContent='סקר '+(idx+1)+' מתוך '+S.pls.length;
+ $('#tm').classList.add('hide');
+ setStageImg(pl.img);
+ $('#gq').classList.add('hide');$('#gopts').classList.add('hide');$('#gpl').classList.remove('hide');
+ $('#pollstage').classList.remove('hide');
+ $('#grev').classList.add('hide');$('#gnext').classList.remove('hide');
+ $('#nextb').classList.add('hide');$('#pollnext').classList.remove('hide');
+ $('#pollnext').textContent=pollResumeLabel();
+ const t=$('#gpq');t.textContent=pl.t||'';t.style.animation='none';void t.offsetWidth;t.style.animation='';
+ t.classList.toggle('hide',!pl.t);
+ const bars=$('#pollbars');bars.innerHTML='';const leg=$('#pollleg');leg.innerHTML='';
+ pl.a.forEach((a,i)=>{if(!a)return;
+  const col=el('div','pbar-col');col.id='pc'+(i+1);col.style.animationDelay=(i*80)+'ms';
+  const b=el('div','b b'+(i+1));b.id='pb'+(i+1);const pct=el('span','pct','0%');pct.id='pct'+(i+1);b.append(pct);
+  col.append(b);bars.append(col);
+  const lg=el('div','plg');lg.append(el('span','dot d'+(i+1),i+1));
+  const nm=el('span',null,a);const sub=el('small',null,'');sub.id='pco'+(i+1);nm.append(sub);lg.append(nm);leg.append(lg)});
+ drawPoll();
+ if(!$('#lbpop').classList.contains('hide'))drawLiveLB();
+ showPollBtn(true);
+ // שחקני הדמו מצביעים מעצמם, בפריסה
+ S.pl.filter(p=>p.bot).forEach((p,k)=>setTimeout(()=>{if(S.ph=='survey'&&S.poll==pl)surveyVote(p.id,1+Math.floor(Math.random()*pl.a.filter(Boolean).length))},1200+k*700+Math.random()*3000));
+ S.pollTimer=setInterval(()=>{if(Date.now()-S.pollStart>SV_DUR*1000)endSurvey()},500);
+}
+function drawPoll(){ // עמודות באחוזים — הגבוהה ביותר ממלאת את כל הגובה, השאר יחסיות
+ if(!S.poll)return;const st=pollStats(S.poll);
+ const top=Math.max(...st.c,0);
+ const maxPct=Math.max(1,...st.pct);
+ S.poll.a.forEach((a,i)=>{if(!a)return;
+  const b=$('#pb'+(i+1));if(!b)return;
+  const h=st.tot?Math.max(6,Math.round(st.pct[i]/maxPct*94)):2;
+  b.style.height=h+'%';
+  const pct=$('#pct'+(i+1));if(pct)pct.textContent=st.pct[i]+'%';
+  const co=$('#pco'+(i+1));if(co)co.textContent=st.c[i]+(st.c[i]==1?' הצבעה':' הצבעות');
+  const col=$('#pc'+(i+1));if(col)col.classList.toggle('lead',st.tot>0&&st.c[i]===top&&st.c.filter(v=>v===top).length==1)});
+}
+function surveyVote(id,a){
+ if(S.ph!='survey'||!S.poll)return;const p=S.pl.find(x=>x.id==id);if(!p)return;
+ if(!(a>=1&&a<=4)||!S.poll.a[a-1])return;   // רק 1–4 אפשרויות
+ if(p.pv===a-1)return;                     // אותה אפשרות שוב — לא סופרים פעמיים
+ p.pv=a-1;sfx.ans();drawPoll();
+ if(!$('#lbpop').classList.contains('hide'))drawLiveLB();
+}
+function endSurvey(next){ // next=true — לשאלה הבאה; אחרת חוזרים למקום שממנו נפתח הסקר
+ if(S.ph!='survey')return;clearInterval(S.pollTimer);
+ const from=S.pollFrom,left=S.pollLeft;
+ S.ph=from||'rev';S.poll=null;
+ $('#pollstage').classList.add('hide');$('#gopts').classList.remove('hide');$('#gpl').classList.remove('hide');
+ $('#gq').classList.remove('hide');$('#tm').classList.remove('hide');$('#gpq').classList.remove('hide');
+ $('#polltog').classList.remove('on');showPollBtn(false);$('#pollnext').classList.add('hide');
+ $('#nextb').classList.remove('hide');
+ if(next){nextQ();return}
+ if(S.ph=='rev'){resumeReveal();return}
+ // חזרה לאותה שאלה עם השניה שנשארו — בלי לנקות תשובות שנתקבלו
+ S.i=S.pollI;S.dur=left;S.t0=Date.now();
+ $('#gn').textContent='שאלה '+(S.i+1)+' מתוך '+S.qs.length;
+ drawChips();$('#grev').classList.add('hide');$('#gnext').classList.add('hide');
+ clearInterval(S.iv);let last=-1;
+ S.iv=setInterval(()=>{const l=Math.max(0,S.dur-(Date.now()-S.t0)/1000),s=Math.ceil(l);
+  $('#tn').textContent=s;$('#tm').style.setProperty('--p',(l/S.dur*100||0)+'%');$('#tm').classList.toggle('low',s<=5);
+  if(s!=last){last=s;if(s<=5&&s>0)sfx.tick()}if(l<=0)reveal()},100);
+}
+function resumeReveal(){ // משחזר את מסך הגילוי בלי ניקוד נוסף
+ const q=Q();S.ph='rev';
+ q.a.forEach((_,i)=>{const o=$('#op'+(i+1));if(!o)return;o.classList.add(i+1==q.r?'win':'dim')});
+ const winOpt=$('#op'+q.r);if(winOpt&&!winOpt.querySelector('.dirb'))winOpt.append(el('div','dirb','✓'));
+ q.a.forEach((_,i)=>{const o=$('#op'+(i+1));if(o&&!o.querySelector('.cnt'))o.append(el('div','cnt',S.pl.filter(p=>p.a==i+1).length))});
+ drawChips(true);
+ const j=$('#gjump');j.innerHTML='';
+ const ok=S.pl.filter(p=>p.a==q.r).sort((a,b)=>a.t-b.t);
+ if(ok.length){const d=el('div','jump','⚡ '+ok[0].name+' קופץ!');d.append(el('div',null,'ענה '+ok[0].t.toFixed(2)+' שניות'));j.append(d)}
+ else j.append(el('div','jump','אף אחד לא צדק 😅'));
+ const lb=$('#glb');lb.innerHTML='';[...S.pl].sort((a,b)=>b.score-a.score).slice(0,5).forEach((p,i)=>{const r=el('div','lbr');r.append(el('span','n',i+1),el('span','nm',p.name),el('span','gain',p.gain?'+'+p.gain:''),el('span','pt',p.score));lb.append(r)});
+ $('#grev').classList.remove('hide');$('#gnext').classList.remove('hide');
+ $('#nextb').textContent=S.i+1>=S.qs.length?'לתוצאות הסופיות':'השאלה הבאה (רווח)';
+ if(!$('#lbpop').classList.contains('hide'))drawLiveLB();
+}
 /* ---- לוח מובילים חי ---- */
 $('#lbbtn').onclick=()=>toggleLB();
 $('#lbx').onclick=()=>toggleLB(false);
@@ -439,14 +640,20 @@ document.addEventListener('keydown',e=>{
  if((e.key=='l'||e.key=='L'||e.key=='ל')&&!$('#game').classList.contains('hide')&&!(e.target instanceof HTMLInputElement)){e.preventDefault();toggleLB()}
  // C / צ' — מחיאות כפיים בכל מקום במסך (מחוץ לשדות טקסט)
  if((e.key=='c'||e.key=='C'||e.key=='צ')&&!(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLSelectElement)){e.preventDefault();applause()}
+ // P / פ — סקר: בין שאלה לשאלה פותח סקר, בתוך סקר עובר לסקר הבא
+ const typing=e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLSelectElement;
+ if((e.key=='p'||e.key=='P'||e.key=='פ')&&!typing&&!$('#game').classList.contains('hide')){e.preventDefault();startPoll()}
 });
+$('#pollsel').onchange=e=>{if(S.ph=='survey')showPoll(+e.target.value||0)};
 $('#clapfx').onclick=()=>$('#clapfx').classList.add('hide');
 $('#test').onchange=()=>{if(S.ph=='q')drawChips()};
-function finish(){S.ph='end';music(false);toggleLB(false);$('#lbbtn').classList.add('hide');$('#game').classList.add('hide');$('#end').classList.remove('hide');
+function finish(){S.ph='end';clearInterval(S.iv);clearInterval(S.pollTimer);S.poll=null;
+ $('#pollstage').classList.add('hide');$('#pollnext').classList.add('hide');$('#nextb').classList.remove('hide');showPollBtn(false);
+ music(false);toggleLB(false);$('#lbbtn').classList.add('hide');$('#game').classList.add('hide');$('#end').classList.remove('hide');
  const sr=[...S.pl].sort((a,b)=>b.score-a.score),pod=$('#pod');pod.innerHTML='';
  [[1,'🥈'],[0,'🥇'],[2,'🥉']].forEach(([i,em])=>{const p=sr[i];if(!p)return;const d=el('div','pod p'+(i+1));d.append(el('div','em',em),el('div','nm',p.name),el('div',null,p.score));pod.append(d)});
  const lb=$('#elb');lb.innerHTML='';sr.forEach((p,i)=>{const r=el('div','lbr');r.append(el('span','n',i+1),el('span','nm',p.name),el('span','pt',p.score));lb.append(r)});
  setTimeout(sfx.fan,1300)}
 $('#again').onclick=()=>{S.ph='lobby';$('#end').classList.add('hide');$('#lobby').classList.remove('hide');drawLobby()};
-drawLobby();drawDir();startPoll();
+drawLobby();drawDir();startEventsPoll();
 </script></body></html>
