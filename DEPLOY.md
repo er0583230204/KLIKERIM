@@ -26,6 +26,17 @@
    - New variable: `SERVICE_URL` = `https://<שם-השירות>.onrender.com`.
    - ה-workflow `keep-alive.yml` יתחיל לפינג אוטומטית.
 
+## הגדרות שחייבות להתאים לפני סנכרון מחדש
+
+Render מסנכרן את כל `render.yaml` בכל push. אם יוסר משם `BACKUP_URL`,
+ה-`services` האלו "ינהלו את עצמם" וימחקו ערך שהוגדר ידנית ב-Environment.
+לכן **כל שינוי ב-`render.yaml` חייב להיעשות בקובץ הזה, לא בדשבורד**:
+
+| משתנה | ערך |
+|---|---|
+| `BACKUP_URL` | `https://haiku-varied-pesky.ngrok-free.dev` |
+| `SERVICE_URL` (GitHub Actions, לא Render) | `https://klikerim.onrender.com` |
+
 ## שני אתרים פעילים בו-זמנית (ענן + מקומי)
 
 שני השרתים מחזיקים את האירועים באופן עצמאי, ומגבים זה את זה: כל אירוע שנקלט
