@@ -1,0 +1,13 @@
+# Render Blueprint — פריסה אוטומטית ב-Render.com
+# אחרי חיבור הריפו ב-Render, השירות נוצר לבד מהקובץ הזה.
+services:
+  - type: web
+    name: klikerim
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /events?since=0
+    envVars:
+      - key: NODE_VERSION
+        value: "20"

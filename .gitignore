@@ -4,3 +4,6 @@ npm-debug.log*
 .env.*
 *.log
 tools/
+
+# ngrok token and local env
+.env

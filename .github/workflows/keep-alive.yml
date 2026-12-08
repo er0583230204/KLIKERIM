@@ -1,0 +1,25 @@
+# פינג תקופתי לשרת Render כדי שלא "יירדם" (Render Free מכבה את השירות
+# אחרי 15 דקות ללא תנועה; כל בקשה שנכנסת מחדשת את שעון השינה).
+#
+# אחרי הפריסה: הוסף ב-GitHub → Settings → Secrets and variables → Actions
+# משתנה בשם SERVICE_URL עם ערך כמו https://klikerim.onrender.com
+name: Keep Render awake
+
+on:
+  schedule:
+    # כל 10 דקות — מתחת לחלון השינה של Render
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping service
+        run: |
+          if [ -z "${{ vars.SERVICE_URL }}" ]; then
+            echo "SERVICE_URL לא מוגדר — מדלג."
+            exit 0
+          fi
+          curl -fsS --max-time 60 "${{ vars.SERVICE_URL }}/events?since=0" > /dev/null
+          echo "OK"
