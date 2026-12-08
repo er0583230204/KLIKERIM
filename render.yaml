@@ -11,3 +11,6 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "20"
+      # שרת הגיבוי — הכתובת הקבועה של ngrok המקומי
+      - key: BACKUP_URL
+        value: https://haiku-varied-pesky.ngrok-free.dev
