@@ -562,6 +562,9 @@ function setStageImg(src){
  else{gi.removeAttribute('src');gi.classList.add('hide');$('#stage').classList.remove('hasimg')}}
 function nextFlow(){
  if(S.flowAdvancing)return;
+ const now=Date.now();
+ if(S.lastFlowAdvance && now-S.lastFlowAdvance<600)return;
+ S.lastFlowAdvance=now;
  S.flowAdvancing=true;
  S.flowPos=(S.flowPos||-1)+1;
  if(!S.flow||S.flowPos>=S.flow.length){S.flowAdvancing=false;return finish();}
@@ -780,7 +783,10 @@ function resumeReveal(){ // משחזר את מסך הגילוי בלי ניקו�
 $('#lbbtn').onclick=()=>toggleLB();
 $('#lbx').onclick=()=>toggleLB(false);
 document.addEventListener('keydown',e=>{
- if((e.key==' '||e.key=='Enter')&&S.ph=='rev'&&!S.flowAdvancing&&!$('#game').classList.contains('hide')){e.preventDefault();nextQ()}
+ if(e.repeat)return;
+ if((e.key==' '||e.key=='Enter'||e.code=='Space')&&S.ph=='rev'&&!$('#game').classList.contains('hide')){
+  e.preventDefault();e.stopPropagation();nextQ();
+ }
  // L או עברית ל' — פותח/סוגר את המובילים בכל שלב במשחק
  if((e.key=='l'||e.key=='L'||e.key=='ל')&&!$('#game').classList.contains('hide')&&!(e.target instanceof HTMLInputElement)){e.preventDefault();toggleLB()}
  // C / צ' — מחיאות כפיים בכל מקום במסך (מחוץ לשדות טקסט)

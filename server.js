@@ -61,7 +61,12 @@ app.use((req, res, next) => {
   }
   res.set('Access-Control-Allow-Origin', '*'); next();
 });
-app.get('/game', (req, res) => res.sendFile(require('path').join(__dirname, 'trivia-phone-game.html')));
+app.get('/game', (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  res.sendFile(require('path').join(__dirname, 'trivia-phone-game.html'));
+});
 app.get('/events', async (req, res) => {
   const since = +req.query.since || 0;
   const local = events.filter(e => e.seq > since);
