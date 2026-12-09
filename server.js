@@ -107,14 +107,24 @@ const router = YemotRouter({
   timeout: '10m',
   uncaughtErrorHandler: async (error, call) => {
     console.error('שגיאה בשיחה:', error && error.message ? error.message : error);
+    if (call && call.phone) push({ t: 'leave', id: call.phone });
     // משמיעים הודעה קצרה במקום שהמתקשר ישמע "אין מענה משרת API"
     try { await call.id_list_message([{ type: 'system_message', data: 'M1000' }, { type: 'text', data: 'אירעה תקלה נסו ליצור קשר שוב מאוחר יותר' }]); } catch (e) {}
   }
 });
 
+router.events.on('new_call', call => {
+  if (call.phone) push({ t: 'join', id: call.phone });
+});
+router.events.on('call_hangup', call => {
+  if (call.phone) push({ t: 'leave', id: call.phone });
+});
+router.events.on('call_continue', call => {
+  if (call.phone) push({ t: 'rejoin', id: call.phone });
+});
+
 router.get('/', async call => {
   const id = call.phone;               // מספר המתקשר
-  push({ t: 'join', id });
   let first = true;
   while (true) {
     const d = await call.read(
