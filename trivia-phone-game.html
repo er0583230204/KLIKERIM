@@ -561,8 +561,10 @@ function setStageImg(src){
  if(src){gi.src=src;gi.classList.remove('hide');$('#stage').classList.add('hasimg')}
  else{gi.removeAttribute('src');gi.classList.add('hide');$('#stage').classList.remove('hasimg')}}
 function nextFlow(){
+ if(S.flowAdvancing)return;
+ S.flowAdvancing=true;
  S.flowPos=(S.flowPos||-1)+1;
- if(!S.flow||S.flowPos>=S.flow.length)return finish();
+ if(!S.flow||S.flowPos>=S.flow.length){S.flowAdvancing=false;return finish();}
  const item=S.flow[S.flowPos];
  if(item.kind==='q')startQuestion(item.idx);
  else showPoll(item.idx,{flow:true});
@@ -571,6 +573,7 @@ function nextQ(){ // backward-safe alias for direct question navigation
  nextFlow();
 }
 function startQuestion(idx){S.i=idx;const q=Q();S.ph='q';S.dur=q.s;S.t0=Date.now();
+ S.flowAdvancing=false;
  $('#game').classList.remove('reveal-view');
  S.pl.forEach(p=>{p.a=null;p.t=0;p.gain=0});
  $('#gn').textContent='שאלה '+(S.i+1)+' מתוך '+S.qs.length;
@@ -649,7 +652,7 @@ function reveal(){if(S.ph!='q')return;S.ph='rev';clearInterval(S.iv);const q=Q()
  $('#game').classList.add('reveal-view');
  sfx.reveal();
  setTimeout(()=>{if(S.ph=='rev'){if(ok.length)sfx.fast();else sfx.bad()}},180)}
-$('#nextb').onclick=()=>{if(S.ph=='rev')nextFlow()};
+$('#nextb').onclick=()=>{if(S.ph==='rev'&&!S.flowAdvancing)nextFlow()};
 /* ---- סקר במהלך המשחק — גרף אחוזים חי (בלי ניקוד ובלי תשובה נכונה) ---- */
 const SV_DUR=90; // בלי שום הצבעה — הסקר נסגר לבד אחרי 90 שניות והמשחק חוזר למקום שהיה
 const pOpen=()=>!$('#pollstage').classList.contains('hide');
@@ -674,6 +677,7 @@ function showPoll(idx,opts={}){
  if(!S.pls.length)return;
  const pl=S.pls[idx]||S.pls[0];idx=S.pls.indexOf(pl);
  if(!pl||!pl.a.some(Boolean))return;
+ S.flowAdvancing=false;
  if(!pOpen()){ // פתיחה חדשה — זוכרים מאיפה חוזרים
   S.pollFlow=opts.flow===true;
   if(S.ph!='rev'&&S.ph!='q')return;
@@ -776,7 +780,7 @@ function resumeReveal(){ // משחזר את מסך הגילוי בלי ניקו�
 $('#lbbtn').onclick=()=>toggleLB();
 $('#lbx').onclick=()=>toggleLB(false);
 document.addEventListener('keydown',e=>{
- if((e.key==' '||e.key=='Enter')&&S.ph=='rev'&&!$('#game').classList.contains('hide')){e.preventDefault();nextQ()}
+ if((e.key==' '||e.key=='Enter')&&S.ph=='rev'&&!S.flowAdvancing&&!$('#game').classList.contains('hide')){e.preventDefault();nextQ()}
  // L או עברית ל' — פותח/סוגר את המובילים בכל שלב במשחק
  if((e.key=='l'||e.key=='L'||e.key=='ל')&&!$('#game').classList.contains('hide')&&!(e.target instanceof HTMLInputElement)){e.preventDefault();toggleLB()}
  // C / צ' — מחיאות כפיים בכל מקום במסך (מחוץ לשדות טקסט)
