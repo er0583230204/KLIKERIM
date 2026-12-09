@@ -298,8 +298,8 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
    <button class="btn" id="qadd">הוסף שאלה</button>
    <button class="btn hide" id="qcancel">ביטול עריכה</button></div>
   <div class="row" style="margin-top:12px">
-   <button class="btn sm" id="exp">ייצוא לקובץ</button>
-   <label class="btn sm">ייבוא מקובץ<input type="file" id="imp" accept=".json" class="hide"></label>
+   <button class="btn sm" id="exp">ייצוא שאלות</button>
+   <label class="btn sm">ייבוא שאלות<input type="file" id="imp" accept=".json,application/json" class="hide"></label>
   </div></div>
 
  <div class="panel"><h2>סקרים (<span id="plc">0</span>)</h2>
@@ -321,6 +321,10 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
   </div>
   <div class="row"><button class="btn" id="padd">הוסף סקר</button>
    <button class="btn hide" id="pcancel">ביטול עריכה</button></div>
+  <div class="row" style="margin-top:12px">
+   <button class="btn sm" id="pexp">ייצוא סקרים</button>
+   <label class="btn sm">ייבוא סקרים<input type="file" id="pimp" accept=".json,application/json" class="hide"></label>
+  </div>
  </div>
 
  <div class="panel"><h2>הגדרות חיבור</h2>
@@ -637,8 +641,41 @@ $('#pollnext').onclick=()=>{if(S.ph==='pollrev')endSurvey(S.pollFlow);else if(S.
 $('#pollsel').onchange=e=>{if(S.ph==='survey'||S.ph==='pollrev')return;S.pollIdx=+e.target.value||0};
 $('#phone').oninput=e=>{CFG.phone=e.target.value;sv('cfg',CFG);$('#phoneShow').textContent=CFG.phone};
 $('#ep').onchange=e=>{CFG.ep=e.target.value.trim();sv('cfg',CFG);startEventsPoll()};
-$('#exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S.qs)],{type:'application/json'}));a.download='questions.json';a.click()};
-$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d)){S.qs=d.filter(q=>q.t&&q.a&&q.r);sv('qq',S.qs);resetQuestionForm();drawLobby()}}catch(x){alert('הקובץ אינו תקין')}};r.readAsText(f)};
+function downloadJson(data,filename){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ const a=el('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+function readJsonFile(input,onData){
+ const file=input.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onerror=()=>{alert('לא ניתן לקרוא את הקובץ');input.value=''};
+ reader.onload=()=>{try{onData(JSON.parse(reader.result))}catch(err){alert(err.message||'הקובץ אינו תקין')}finally{input.value=''}};
+ reader.readAsText(file)
+}
+function storeImportedList(key,list,label,onStored){
+ try{localStorage.setItem(key,JSON.stringify(list))}
+ catch(err){alert('לא ניתן לשמור את '+label+' בדפדפן. ייתכן שאין מספיק מקום אחסון.');return}
+ onStored()
+}
+$('#exp').onclick=()=>downloadJson(S.qs,'questions.json');
+$('#imp').onchange=e=>readJsonFile(e.target,questions=>{
+ const valid=Array.isArray(questions)&&questions.every(q=>q&&typeof q==='object'&&
+  (typeof q.t==='string'&&q.t.trim()||typeof q.img==='string'&&q.img.trim())&&
+  Array.isArray(q.a)&&q.a.length>=2&&q.a.length<=4&&q.a.every(a=>typeof a==='string')&&
+  Number.isInteger(+q.r)&&+q.r>=1&&+q.r<=4&&typeof q.a[+q.r-1]==='string'&&q.a[+q.r-1].trim());
+ if(!valid){throw new Error('קובץ השאלות אינו תקין. יש לייבא קובץ JSON שיוצא מהמשחק ושכולל שאלות עם תשובות ותשובה נכונה.')}
+ storeImportedList('qq',questions,'השאלות',()=>{S.qs=questions;resetQuestionForm();drawLobby()})
+});
+$('#pexp').onclick=()=>downloadJson(S.pls,'polls.json');
+$('#pimp').onchange=e=>readJsonFile(e.target,polls=>{
+ const valid=Array.isArray(polls)&&polls.every(p=>p&&typeof p==='object'&&
+  (typeof p.t==='string'&&p.t.trim()||typeof p.img==='string'&&p.img.trim())&&
+  Array.isArray(p.a)&&p.a.length>=2&&p.a.length<=4&&p.a.every(a=>typeof a==='string')&&
+  p.a.filter(a=>a.trim()).length>=2);
+ if(!valid){throw new Error('קובץ הסקרים אינו תקין. יש לייבא קובץ JSON שיוצא מהמשחק ושכולל סקרים עם לפחות שתי אפשרויות.')}
+ storeImportedList('polls',polls,'הסקרים',()=>{S.pls=polls;resetPollForm();drawLobby()})
+});
 /* ---- phone system polling ---- */
 let POLLBUSY=false;
 function startEventsPoll(){clearInterval(POLL);if(!CFG.ep)return;let off=0;
