@@ -305,7 +305,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
  <div class="panel"><h2>סקרים (<span id="plc">0</span>)</h2>
   <p class="note">בסקר אין תשובה נכונה ואין ניקוד. הסקרים משולבים אוטומטית ברצף המשחק; למשתתפים יש 15 שניות להצביע, ואז מוצגות התוצאות באחוזים ובפירוט אישי.</p>
   <div id="plist2"></div>
-  <h2 style="margin-top:16px">סקר חדש</h2>
+  <h2 id="pformTitle" style="margin-top:16px">סקר חדש</h2>
   <input type="text" id="pt" style="width:100%" placeholder="כותרת הסקר">
   <div class="row" style="margin-top:10px;gap:12px">
    <label class="btn sm">📷 תמונה<input type="file" id="pimgf" accept="image/*" class="hide"></label>
@@ -319,7 +319,8 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
    <label><span class="dot d3">3</span><input type="text" class="pa"></label>
    <label><span class="dot d4">4</span><input type="text" class="pa" placeholder="(אופציונלי)"></label>
   </div>
-  <div class="row"><button class="btn" id="padd">הוסף סקר</button></div>
+  <div class="row"><button class="btn" id="padd">הוסף סקר</button>
+   <button class="btn hide" id="pcancel">ביטול עריכה</button></div>
  </div>
 
  <div class="panel"><h2>הגדרות חיבור</h2>
@@ -502,7 +503,12 @@ function drawLobby(){
  S.pls.forEach((p,i)=>{const r=el('div','qrow');r.append(el('b',null,(i+1)+'.'));
   if(p.img){const im=el('img','thumb');im.src=p.img;im.alt='';r.append(im)}
   r.append(el('span',null,(p.t||'(סקר עם תמונה)')+' — '+p.a.filter(Boolean).length+' אפשרויות'));
-  const d=el('button','btn sm','מחק');d.onclick=()=>{S.pls.splice(i,1);sv('polls',S.pls);drawLobby()};r.append(d);pollList.append(r)});
+  const edit=el('button','btn sm','ערוך');edit.onclick=()=>editPoll(i);r.append(edit);
+  const d=el('button','btn sm','מחק');d.onclick=()=>{
+   if(editingPoll===i)resetPollForm();
+   else if(editingPoll!==null&&editingPoll>i)editingPoll--;
+   S.pls.splice(i,1);sv('polls',S.pls);drawLobby()
+  };r.append(d);pollList.append(r)});
  if(!S.pls.length)pollList.append(el('span','note','עדיין אין סקרים.'));
 }
 function addPlayer(id,name){id=String(id);const existing=S.pl.find(p=>p.id==id);
@@ -601,10 +607,31 @@ $('#pimgf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
  e.target.value=''};
 $('#pimgu').onchange=e=>{const v=e.target.value.trim();if(v)setPImg(v)};
 $('#pimgx').onclick=()=>{setPImg('');$('#pimgu').value=''};
+let editingPoll=null;
+function resetPollForm(){
+ editingPoll=null;$('#pformTitle').textContent='סקר חדש';$('#padd').textContent='הוסף סקר';
+ $('#pcancel').classList.add('hide');$('#pt').value='';$$('.pa').forEach(x=>x.value='');
+ $('#pimgu').value='';$('#pimgf').value='';setPImg('');
+}
+function editPoll(index){
+ const poll=S.pls[index];if(!poll)return;
+ editingPoll=index;$('#pformTitle').textContent='עריכת סקר';$('#padd').textContent='שמור שינויים';
+ $('#pcancel').classList.remove('hide');$('#pt').value=poll.t||'';
+ $$('.pa').forEach((input,i)=>input.value=Array.isArray(poll.a)?poll.a[i]||'':'');
+ const image=typeof poll.img==='string'?poll.img:'';
+ $('#pimgu').value=image&&!image.startsWith('data:')?image:'';
+ setPImg(image);
+ $('#pformTitle').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('#pcancel').onclick=resetPollForm;
 $('#padd').onclick=()=>{const t=$('#pt').value.trim(),a=$$('.pa').map(x=>x.value.trim());
  if((!t&&!pImg)||!a[0]||!a[1]){alert('יש להזין כותרת (או תמונה) ולפחות שתי אפשרויות');return}
- const p={t,a};if(pImg)p.img=pImg;
- S.pls.push(p);sv('polls',S.pls);$('#pt').value='';$$('.pa').forEach(x=>x.value='');$('#pimgu').value='';setPImg('');drawLobby()};
+ const old=editingPoll===null?{}:S.pls[editingPoll];
+ if(editingPoll!==null&&!old){alert('הסקר לעריכה לא נמצא. רענני את הרשימה ונסי שוב');resetPollForm();return}
+ const poll={...old,t,a};
+ if(pImg)poll.img=pImg;else delete poll.img;
+ if(editingPoll===null)S.pls.push(poll);else S.pls[editingPoll]=poll;
+ sv('polls',S.pls);resetPollForm();drawLobby()};
 $('#polltog').onclick=()=>togglePoll();
 $('#pollnext').onclick=()=>{if(S.ph==='pollrev')endSurvey(S.pollFlow);else if(S.ph!=='survey')startPoll()};
 $('#pollsel').onchange=e=>{if(S.ph==='survey'||S.ph==='pollrev')return;S.pollIdx=+e.target.value||0};
