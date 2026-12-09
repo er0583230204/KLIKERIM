@@ -566,7 +566,7 @@ function nextFlow(){
  if(S.lastFlowAdvance && now-S.lastFlowAdvance<600)return;
  S.lastFlowAdvance=now;
  S.flowAdvancing=true;
- S.flowPos=(S.flowPos||-1)+1;
+ S.flowPos++;
  if(!S.flow||S.flowPos>=S.flow.length){S.flowAdvancing=false;return finish();}
  const item=S.flow[S.flowPos];
  if(item.kind==='q')startQuestion(item.idx);
