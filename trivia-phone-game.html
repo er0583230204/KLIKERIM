@@ -278,7 +278,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
 
  <div class="panel"><h2>שאלות (<span id="qc">0</span>)</h2>
   <div id="qlist"></div>
-  <h2 style="margin-top:16px">שאלה חדשה</h2>
+  <h2 id="qformTitle" style="margin-top:16px">שאלה חדשה</h2>
   <input type="text" id="qt" style="width:100%" placeholder="נוסח השאלה">
   <div class="row" style="margin-top:10px;gap:12px">
    <label class="btn sm">📷 תמונה<input type="file" id="qimgf" accept="image/*" class="hide"></label>
@@ -295,7 +295,8 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
   </div>
   <div class="row"><label>התשובה הנכונה <select id="qr"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
    <label>זמן בשניות <input type="number" id="qs" value="15" min="5" max="60" style="width:80px"></label>
-   <button class="btn" id="qadd">הוסף שאלה</button></div>
+   <button class="btn" id="qadd">הוסף שאלה</button>
+   <button class="btn hide" id="qcancel">ביטול עריכה</button></div>
   <div class="row" style="margin-top:12px">
    <button class="btn sm" id="exp">ייצוא לקובץ</button>
    <label class="btn sm">ייבוא מקובץ<input type="file" id="imp" accept=".json" class="hide"></label>
@@ -491,7 +492,12 @@ function drawLobby(){
  S.qs.forEach((q,i)=>{const r=el('div','qrow');r.append(el('b',null,(i+1)+'.'));
   if(q.img){const im=el('img','thumb');im.src=q.img;im.alt='';r.append(im)}
   r.append(el('span',null,q.t||'(שאלת תמונה)'));
-  const d=el('button','btn sm','מחק');d.onclick=()=>{S.qs.splice(i,1);sv('qq',S.qs);drawLobby()};r.append(d);ql.append(r)});
+  const edit=el('button','btn sm','ערוך');edit.onclick=()=>editQuestion(i);r.append(edit);
+  const d=el('button','btn sm','מחק');d.onclick=()=>{
+   if(editingQuestion===i)resetQuestionForm();
+   else if(editingQuestion!==null&&editingQuestion>i)editingQuestion--;
+   S.qs.splice(i,1);sv('qq',S.qs);drawLobby()
+  };r.append(d);ql.append(r)});
  const pollList=$('#plist2');pollList.innerHTML='';
  S.pls.forEach((p,i)=>{const r=el('div','qrow');r.append(el('b',null,(i+1)+'.'));
   if(p.img){const im=el('img','thumb');im.src=p.img;im.alt='';r.append(im)}
@@ -560,11 +566,33 @@ $('#qimgf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
  e.target.value=''};
 $('#qimgu').onchange=e=>{const v=e.target.value.trim();if(v)setQImg(v)};
 $('#qimgx').onclick=()=>{setQImg('');$('#qimgu').value=''};
+let editingQuestion=null;
+function resetQuestionForm(){
+ editingQuestion=null;$('#qformTitle').textContent='שאלה חדשה';$('#qadd').textContent='הוסף שאלה';
+ $('#qcancel').classList.add('hide');$('#qt').value='';$$('.a').forEach(x=>x.value='');
+ $('#qr').value='1';$('#qs').value='15';$('#qimgu').value='';$('#qimgf').value='';setQImg('');
+}
+function editQuestion(index){
+ const q=S.qs[index];if(!q)return;
+ editingQuestion=index;$('#qformTitle').textContent='עריכת שאלה';$('#qadd').textContent='שמור שינויים';
+ $('#qcancel').classList.remove('hide');$('#qt').value=q.t||'';
+ $$('.a').forEach((input,i)=>input.value=Array.isArray(q.a)?q.a[i]||'':'');
+ $('#qr').value=String(q.r||1);$('#qs').value=String(q.s||15);
+ const image=typeof q.img==='string'?q.img:'';
+ $('#qimgu').value=image&&!image.startsWith('data:')?image:'';
+ setQImg(image);
+ $('#qformTitle').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('#qcancel').onclick=resetQuestionForm;
 $('#qadd').onclick=()=>{const t=$('#qt').value.trim(),a=$$('.a').map(x=>x.value.trim());
  if((!t&&!qImg)||a.filter(Boolean).length<2){alert('יש להזין שאלה (או תמונה) ולפחות שתי תשובות');return}
  const r=+$('#qr').value;if(!a[r-1]){alert('התשובה הנכונה ריקה');return}
- const q={t,a,r,s:+$('#qs').value||15};if(qImg)q.img=qImg;
- S.qs.push(q);sv('qq',S.qs);$('#qt').value='';$$('.a').forEach(x=>x.value='');$('#qimgu').value='';setQImg('');drawLobby()};
+ const old=editingQuestion===null?{}:S.qs[editingQuestion];
+ if(editingQuestion!==null&&!old){alert('השאלה לעריכה לא נמצאה. רענני את הרשימה ונסי שוב');resetQuestionForm();return}
+ const q={...old,t,a,r,s:+$('#qs').value||15};
+ if(qImg)q.img=qImg;else delete q.img;
+ if(editingQuestion===null)S.qs.push(q);else S.qs[editingQuestion]=q;
+ sv('qq',S.qs);resetQuestionForm();drawLobby()};
 /* ---- סקרים ---- */
 let pImg='';
 function setPImg(src){pImg=src||'';const p=$('#pimgp');if(pImg){p.src=pImg;p.classList.remove('hide');$('#pimgx').classList.remove('hide')}else{p.removeAttribute('src');p.classList.add('hide');$('#pimgx').classList.add('hide')}}
@@ -583,7 +611,7 @@ $('#pollsel').onchange=e=>{if(S.ph==='survey'||S.ph==='pollrev')return;S.pollIdx
 $('#phone').oninput=e=>{CFG.phone=e.target.value;sv('cfg',CFG);$('#phoneShow').textContent=CFG.phone};
 $('#ep').onchange=e=>{CFG.ep=e.target.value.trim();sv('cfg',CFG);startEventsPoll()};
 $('#exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S.qs)],{type:'application/json'}));a.download='questions.json';a.click()};
-$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d)){S.qs=d.filter(q=>q.t&&q.a&&q.r);sv('qq',S.qs);drawLobby()}}catch(x){alert('הקובץ אינו תקין')}};r.readAsText(f)};
+$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d)){S.qs=d.filter(q=>q.t&&q.a&&q.r);sv('qq',S.qs);resetQuestionForm();drawLobby()}}catch(x){alert('הקובץ אינו תקין')}};r.readAsText(f)};
 /* ---- phone system polling ---- */
 let POLLBUSY=false;
 function startEventsPoll(){clearInterval(POLL);if(!CFG.ep)return;let off=0;
